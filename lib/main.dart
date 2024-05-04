@@ -1,125 +1,200 @@
 import 'package:flutter/material.dart';
+import 'package:wiseplan/setting.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
+class MyApp extends StatefulWidget {
   @override
-  Widget build(BuildContext context) {
+  State<MyApp> createState() => _MyAppState();
+}
+class _MyAppState extends State<MyApp>{
+  ThemeMode _themeMode = ThemeMode.system;  // 取得系統主題的亮度模式(背景主題)
+
+  @override
+  void initState(){
+    // 初始化
+    super.initState();
+    _loadThemeMode();
+  }
+  Future<void> _loadThemeMode() async {  // 載入背景主題
+    final prefs = await SharedPreferences.getInstance();  // 取得本地用戶資訊
+    final isDarkMode = prefs.getBool('darkMode') ?? false; // 取得用戶儲存的背景主題
+    setState(() {  // 改變狀態
+      _themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+  Future<void> _saveThemeMode(bool isDarkMode) async {  // 儲存背景主題
+    final prefs = await SharedPreferences.getInstance();  // 取得本地用戶資訊
+    await prefs.setBool('darkMode', isDarkMode);          // 在用戶端儲存背景主題
+    setState(() {  // 改變狀態
+      _themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+  @override
+  Widget build(BuildContext context){
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: _themeMode,
+      home: Home(saveThemeMode: _saveThemeMode),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class Home extends StatefulWidget {
+  final Function(bool) saveThemeMode;
+  Home({Key? key, required this.saveThemeMode}) : super(key: key);
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<Home> createState() => _HomeState();
+}
+class _HomeState extends State<Home>{
+  int _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context){
+    final List<Widget> _widgetOptions = <Widget> [
+      // 頁面選項
+      JourneyPage(),
+      BusinessPage(),
+      Text('second', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),),
+      Text('主題', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),),
+      SettingPage(saveThemeMode: widget.saveThemeMode,),
+    ];
+    bool showBottomBar = _selectedIndex < 2;  // 顯示頁尾(1,2頁)
+
+    void _onItemTapped(int index){
+      // 切換頁面函數
+      if(index < 2){
+        // 切換頁面
+        setState(() {
+          _selectedIndex = index;
+        });
+      } else{
+        // 進入的指定頁面
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => _widgetOptions.elementAt(index))
+        );
+      }
+    }
+
+    return Scaffold(
+      body: Center(
+        child: _widgetOptions.elementAt(_selectedIndex),
+      ),
+
+      bottomNavigationBar: showBottomBar ? BottomBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
+      ) : null,
+    );
+  }
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class BottomBar extends StatelessWidget{
+  // 頁尾導覽列
+  final int selectedIndex;
+  final Function(int) onItemTapped;
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+  const BottomBar({
+    // 取得變數
+    Key? key,
+    required this.selectedIndex,
+    required this.onItemTapped,
+  }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+  Widget build(BuildContext context){
+    return BottomNavigationBar(
+      type: BottomNavigationBarType.fixed,
+      items: const <BottomNavigationBarItem>[
+        BottomNavigationBarItem(
+          icon: Icon(Icons.home),
+          label: '行程',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.business),
+          label: '商業',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.school),
+          label: 'second',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.brightness_6),
+          label: '切換主題',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.settings),
+          label: '設定',
+        ),
+      ],
+      currentIndex: selectedIndex,
+      selectedItemColor: Colors.amber[800],  // 選中的顏色-橘色
+      unselectedItemColor: Colors.blue,      // 為選中的顏色-藍色
+      onTap: onItemTapped,
+    );
+  }
+}
+
+// ---- 測試頁面 ---
+class JourneyPage extends StatefulWidget{
+  @override
+  State<JourneyPage> createState() => _JourenyPageState();
+}
+class _JourenyPageState extends State<JourneyPage>{
+  bool isSwitched = false;
+
+  @override
+  Widget build(BuildContext context){
+    return Scaffold(
+      body: Center(
+        child: Switch(
+          value: isSwitched,
+          onChanged: (value){
+            setState(() {
+              isSwitched = value;
+              print(value);
+            });
+          },
+          activeTrackColor: Colors.lightGreenAccent,
+          activeColor: Colors.green,
+        ),
+      ),
+    );
+  }
+}
+
+class BusinessPage extends StatefulWidget{
+  @override
+  State<BusinessPage> createState() => _BusinessPageState();
+}
+
+class _BusinessPageState extends State<BusinessPage>{
+  @override
+  Widget build(BuildContext context){
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        title: Text('商業'),
       ),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'You have pushed the button this many times:',
+        child: Row(
+          children: [
+            Text(
+              "商業",
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
             ),
             Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+              "測試",
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.normal),
+            )
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
     );
   }
 }
