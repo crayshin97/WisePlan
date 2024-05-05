@@ -189,7 +189,7 @@ class _BusinessPageState extends State<BusinessPage>{
               style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
             ),
             Text(
-              "測試",
+              "測試d",
               style: TextStyle(fontSize: 30, fontWeight: FontWeight.normal),
             )
           ],
