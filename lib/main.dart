@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wiseplan/setting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
+void main() {ehesiheh
   runApp(MyApp());
 }
 
