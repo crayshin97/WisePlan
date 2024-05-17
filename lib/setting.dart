@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wiseplan/common_function.dart';
 
 class SettingPage extends StatefulWidget{
   final Function(bool) saveThemeMode;
@@ -11,6 +12,8 @@ class _SettingPageState extends State<SettingPage>{
   bool showLunar = false;
   bool showWeek = false;
   bool showWeather = false;
+  bool useNotify = false;
+  bool useShock = false;
 
   @override
   Widget build(BuildContext context){
@@ -29,20 +32,20 @@ class _SettingPageState extends State<SettingPage>{
       body: ListView(
         padding: const EdgeInsets.all(8.0),
         children: <Widget>[
-          _buildCategory(
+          buildCategory(
             title: "基本設定",
             settings: [
-              _buildSwitchListTile(
+              buildSwitchListTile(
                 title: "農曆",
                 value: showLunar,
                 onChange: (value){setState(() => showLunar=value);}
               ),
-              _buildSwitchListTile(
+              buildSwitchListTile(
                   title: "週數",
                   value: showWeek,
                   onChange: (value){setState(() => showWeek=value);}
               ),
-              _buildSwitchListTile(
+              buildSwitchListTile(
                   title: "天氣",
                   value: showWeather,
                   onChange: (value){setState(() => showWeather=value);}
@@ -50,16 +53,25 @@ class _SettingPageState extends State<SettingPage>{
 
             ],
           ), // 基本設定
-          _buildCategory(
+          buildCategory(
             title: "通知設定",
             settings: [
-
+              buildSwitchListTile(
+                  title: "APP通知",
+                  value: useNotify,
+                  onChange: (value){setState(() => useNotify = value);}
+              ),
+              buildSwitchListTile(
+                title: "震動",
+                value: useShock,
+                onChange: (value){setState(() => useShock = value);}
+              ),
             ],
           ), // 通知設定
-          _buildCategory(
+          buildCategory(
             title: "顯示設定",
             settings: [
-              _buildSwitchListTile(
+              buildSwitchListTile(
                 title: "深色模式",
                 value: Theme.of(context).brightness == Brightness.dark,
                 onChange: (value){setState(() => widget.saveThemeMode(value));}
@@ -70,38 +82,4 @@ class _SettingPageState extends State<SettingPage>{
       ),
     );
   }
-}
-
-Widget _buildCategory({
-  required String title,
-  required List<Widget> settings,
-}) {
-  // 設定主題
-  return Card(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),),
-        ),
-        ...settings,  // 放入所有設定
-      ],
-    ),
-  );
-}
-
-Widget _buildSwitchListTile({
-  required String title,
-  required bool value,
-  required Function(bool) onChange,
-}) {
-  return SwitchListTile(
-    title: Text(
-      title,
-      style: TextStyle(fontSize: 18),
-    ),
-    value: value,
-    onChanged: onChange,
-  );
 }
