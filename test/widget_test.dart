@@ -7,24 +7,49 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wiseplan/data.dart';
 
-import 'package:wiseplan/main.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'; // 引入 sqflite_common_ffi 库
+import 'package:sqflite_common/sqlite_api.dart'; // 引入 sqflite_common 库
 
-void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+void main() async{
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  group('ScheduleDatabase', (){
+    late ScheduleDatabase scheduleDB;
+    late PersonDatabase personDB;
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    setUp(() {
+      scheduleDB = ScheduleDatabase();
+      personDB = PersonDatabase();
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('Insert and delete schedule', () async{
+      Schedule schedule = Schedule(name: "五安", remarks: "123");
+      await scheduleDB.insert(schedule);
+
+      List<DataConvertible> schedules = await scheduleDB.getAllSchedule();
+      schedules.forEach((schedule) => print(schedule));
+
+      await scheduleDB.delete(1);
+      schedules = await scheduleDB.getAllSchedule();
+      print("after delete");
+      schedules.forEach((schedule) => print(schedule));
+      print("");
+
+      Person person = Person(name: "早安", account: "person1", password: "123");
+      await personDB.insert(person);
+
+      List<Person> persons = await personDB.getAllPerson();
+      persons.forEach((person) => print(person));
+
+      await personDB.delete(1);
+      persons = await personDB.getAllPerson();
+      print("after delete");
+      persons.forEach((person) => print(person));
+
+    });
   });
+
 }
