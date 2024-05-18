@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wiseplan/setting.dart';
+import 'package:wiseplan/create_schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -60,7 +61,7 @@ class _HomeState extends State<Home>{
       // 頁面選項
       JourneyPage(),
       BusinessPage(),
-      Text('second', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),),
+      CreateSchedulePage(),
       Text('主題', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),),
       SettingPage(saveThemeMode: widget.saveThemeMode,),
     ];
