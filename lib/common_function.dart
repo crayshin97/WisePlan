@@ -36,3 +36,24 @@ Widget buildSwitchListTile({
     onChanged: onChange,
   );
 }
+
+void showErrorDialog(BuildContext context, String message) {
+  // 跳出錯誤訊息框
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text('錯誤'),
+        content: Text(message),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('確定'),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
