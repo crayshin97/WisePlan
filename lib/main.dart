@@ -87,7 +87,6 @@ class _HomeState extends State<Home>{
       body: Center(
         child: _widgetOptions.elementAt(_selectedIndex),
       ),
-
       bottomNavigationBar: showBottomBar ? BottomBar(
         selectedIndex: _selectedIndex,
         onItemTapped: _onItemTapped,
@@ -114,20 +113,20 @@ class BottomBar extends StatelessWidget{
       type: BottomNavigationBarType.fixed,
       items: const <BottomNavigationBarItem>[
         BottomNavigationBarItem(
-          icon: Icon(Icons.home),
+          icon: Icon(Icons.calendar_month),
           label: '行程',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.business),
-          label: '商業',
+          icon: Icon(Icons.search),
+          label: '搜尋',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.school),
-          label: 'second',
+          icon: Icon(Icons.add),
+          label: '建立',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.brightness_6),
-          label: '切換主題',
+          icon: Icon(Icons.notifications),
+          label: '通知',
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.settings),
@@ -154,17 +153,17 @@ class _JourenyPageState extends State<JourneyPage>{
   Widget build(BuildContext context){
     return Scaffold(
       body: Center(
-        child: Switch(
-          value: isSwitched,
-          onChanged: (value){
-            setState(() {
-              isSwitched = value;
-              print(value);
-            });
-          },
-          activeTrackColor: Colors.lightGreenAccent,
-          activeColor: Colors.green,
-        ),
+        // child: Switch(
+        //   value: isSwitched,
+        //   onChanged: (value){
+        //     setState(() {
+        //       isSwitched = value;
+        //       print(value);
+        //     });
+        //   },
+        //   activeTrackColor: Colors.lightGreenAccent,
+        //   activeColor: Colors.green,
+        // ),
       ),
     );
   }
