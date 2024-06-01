@@ -11,6 +11,31 @@ Widget systemText({required String text, double size = 0.0}){
   return Text(text, style: TextStyle(fontSize: 16.0 + size));
 }
 
+Widget buildSelectableItem({
+  Alignment align = Alignment.center,
+  required bool isSelected,
+  required String text,
+  double textSize = 0.0,
+  required VoidCallback onTap,
+  required Color activateColor,
+  double radius = 8.0,
+  bool useCircle = false,
+}){
+  return GestureDetector(
+    onTap: onTap,
+    child: Container(
+      alignment: align,
+      padding: EdgeInsets.symmetric(vertical: 8.0),
+      decoration: BoxDecoration(
+        color: isSelected ? activateColor : Colors.transparent,
+        shape: useCircle ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: useCircle ? null : BorderRadius.circular(radius),
+      ),
+      child: systemText(text: text, size: textSize),
+    ),
+  );
+}
+
 Widget buildCategory({
   required List<Widget> settings,
   String title = "",

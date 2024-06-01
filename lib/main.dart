@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wiseplan/setting.dart';
-import 'package:wiseplan/create_schedule.dart';
+import 'package:wiseplan/create/create_schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
