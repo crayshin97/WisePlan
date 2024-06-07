@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wiseplan/setting.dart';
 import 'package:wiseplan/create/create_schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
   runApp(MyApp());
@@ -40,6 +41,14 @@ class _MyAppState extends State<MyApp>{
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
       themeMode: _themeMode,
+      localizationsDelegates: [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: [
+        const Locale('zh', 'TW'), // 支持中文
+      ],
       home: Home(saveThemeMode: _saveThemeMode),
     );
   }
