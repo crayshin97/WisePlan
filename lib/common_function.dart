@@ -2,12 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 const Map<int, String> weekMap = {1: "一", 2:"二", 3:"三", 4:"四", 5:"五", 6:"六", 7:"日"};  // 星期中文映射
-
-String formatDateTime(DateTime time){   // 時間格式化輸出
-  return "${time.year}年${time.month}月${time.day}日 周${weekMap[time.weekday]} ${NumberFormat('00').format(time.hour)}:${NumberFormat('00').format(time.minute)}";
+const MaxYear = 2100;
+String formatDateTime({required DateTime time, bool showYear=true, bool showWeek=true, bool showTime=true, bool allFalse=false, bool onlyTime=false}){   // 時間格式化輸出
+  String result = "";
+  if(onlyTime){
+    result += "${NumberFormat('00').format(time.hour)}:${NumberFormat('00').format(time.minute)}";
+    return result;
+  }
+  if(allFalse){
+    showYear = false;
+    showWeek = false;
+    showTime = false;
+  }
+  if(showYear){
+    result += "${time.year}年";
+  }
+  result += "${time.month}月${time.day}日";
+  if(showWeek) {
+    result += " 周${weekMap[time.weekday]}";
+  }
+  if(showTime) {
+    result += " ${NumberFormat('00').format(time.hour)}:${NumberFormat('00').format(time.minute)}";
+  }
+  return result;
 }
 
-Widget systemText({required String text, double size = 0.0}){
+Text systemText({required String text, double size = 0.0}){
   return Text(text, style: TextStyle(fontSize: 16.0 + size));
 }
 
@@ -59,18 +79,24 @@ Widget buildCategory({
 }
 
 Widget buildSwitchListTile({
-  required String title,
+  required Text title,
+  double switchScale = 1.0,
   required bool value,
-  required Function(bool) onChange,
-  double textSize = 18.0,
-}) {
-  return SwitchListTile(
-    title: Text(
-      title,
-      style: TextStyle(fontSize: textSize),
+  required ValueChanged<bool> onChange,
+  IconData? icon,
+  Color? color,
+}){
+  return ListTile(
+    leading: icon != null ? Icon(icon, color: color) : null,
+    title: title,
+    trailing: Transform.scale(
+      scale: switchScale,
+      child: Switch(
+        value: value,
+        onChanged: onChange,
+      ),
     ),
-    value: value,
-    onChanged: onChange,
+    onTap: () => onChange(!value),
   );
 }
 

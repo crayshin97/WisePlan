@@ -36,17 +36,17 @@ class _SettingPageState extends State<SettingPage>{
             title: "基本設定",
             settings: [
               buildSwitchListTile(
-                title: "農曆",
+                title: systemText(text: "農曆"),
                 value: showLunar,
                 onChange: (value){setState(() => showLunar=value);}
               ),
               buildSwitchListTile(
-                  title: "週數",
+                  title: systemText(text: "週數"),
                   value: showWeek,
                   onChange: (value){setState(() => showWeek=value);}
               ),
               buildSwitchListTile(
-                  title: "天氣",
+                  title: systemText(text: "天氣"),
                   value: showWeather,
                   onChange: (value){setState(() => showWeather=value);}
               ),
@@ -57,12 +57,12 @@ class _SettingPageState extends State<SettingPage>{
             title: "通知設定",
             settings: [
               buildSwitchListTile(
-                  title: "APP通知",
+                  title: systemText(text: "APP通知"),
                   value: useNotify,
                   onChange: (value){setState(() => useNotify = value);}
               ),
               buildSwitchListTile(
-                title: "震動",
+                title: systemText(text: "震動"),
                 value: useShock,
                 onChange: (value){setState(() => useShock = value);}
               ),
@@ -72,7 +72,7 @@ class _SettingPageState extends State<SettingPage>{
             title: "顯示設定",
             settings: [
               buildSwitchListTile(
-                title: "深色模式",
+                title: systemText(text: "深色模式"),
                 value: Theme.of(context).brightness == Brightness.dark,
                 onChange: (value){setState(() => widget.saveThemeMode(value));}
               ),
