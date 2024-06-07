@@ -13,7 +13,6 @@ class RepeatPage extends StatefulWidget {
 
 class _RepeatPageState extends State<RepeatPage> {
   String _selectedMode = "不重複";    // 重複模式
-  String _selectedDuration = "永遠";  // 重複次數
   String _repeatTitle = "此活動不會重複";  // 重複標題
   // 分別為每種模式設置控制器
   final List<TextEditingController> _repeatTimeController = List.generate(4, (index) => TextEditingController(text: "1"));
@@ -31,6 +30,10 @@ class _RepeatPageState extends State<RepeatPage> {
   static const List<String> YEARMODE = ["day", "month", "year"];
   late Map<String, String> yearModes;
   String _selectedYearMode = YEARMODE[0];
+  // 重複次數模式
+  String _selectedDuration = "永遠";
+  final TextEditingController _repeatTimes = TextEditingController(text: "10");
+  late DateTime _selectedEndDate;
 
   void _updateRepeatTitle(){
     String text = "此活動不會重複";
@@ -105,6 +108,7 @@ class _RepeatPageState extends State<RepeatPage> {
     _selectedWeekDays[week-1] = true;
     _selectedMonthDays[day-1] = true;
     _selectedYearMonths[month-1] = true;
+    _selectedEndDate = widget.nowTime;
   }
 
   @override
@@ -123,6 +127,8 @@ class _RepeatPageState extends State<RepeatPage> {
               print("years: $_selectedYearMonths");
               print("-----------");
               print("duration: $_selectedDuration");
+              print("repeatTimes: ${_repeatTimes.text}");
+              print("EndDate: ${formatDateTime(time: _selectedEndDate)}");
               print("");
             },
             child: const Text("儲存", style: TextStyle(fontSize: 20)),
@@ -199,16 +205,8 @@ class _RepeatPageState extends State<RepeatPage> {
                 selectedType: _selectedDuration,
                 onSelected: (value) => setState(() => _selectedDuration = value)
             ),
-            _buildListTile(
-                duration: "具體重複次數",
-                selectedType: _selectedDuration,
-                onSelected: (value) => setState(() => _selectedDuration = value)
-            ),
-            _buildListTile(
-                duration: "至",
-                selectedType: _selectedDuration,
-                onSelected: (value) => setState(() => _selectedDuration = value)
-            ),
+            _buildRepeatTimes(),
+            _buildToEndDate(),
           ],
         ),
       ],
@@ -310,19 +308,23 @@ class _RepeatPageState extends State<RepeatPage> {
       padding: EdgeInsets.all(8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(7, (day) {  // 一周7天
-          return GestureDetector(
-            onTap: () => setState(() {
-              _selectedWeekDays[day] = !_selectedWeekDays[day];
-              _updateRepeatTitle();
-            }),
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-              decoration: BoxDecoration(
-                color: _selectedWeekDays[day] ? widget.eventColor : Colors.transparent,
-                borderRadius: BorderRadius.circular(8.0),
+        children: List.generate(7, (day) {
+          return Flexible(
+            child: GestureDetector(
+              onTap: () => setState(() {
+                _selectedWeekDays[day] = !_selectedWeekDays[day];
+                _updateRepeatTitle();
+              }),
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+                decoration: BoxDecoration(
+                  color: _selectedWeekDays[day] ? widget.eventColor : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
+                child: Center(
+                  child: systemText(text: weekMap[day+1]!, size: -2.0),
+                ),
               ),
-              child: systemText(text: weekMap[day+1]!, size: -2.0),
             ),
           );
         }),
@@ -444,6 +446,89 @@ class _RepeatPageState extends State<RepeatPage> {
     );
   }
 
+  void _changeRepeatType(String type){
+    setState(() {
+      _selectedDuration = type;
+      print(type);
+    });
+  }
 
+  Widget _buildRepeatTimes() {
+    String mode = "Times";
+    return ListTile(
+      title: Row(
+        children: [
+          Text(_selectedDuration == mode ? '總計次數：   ' : '具體重複次數'),
+          if (_selectedDuration == mode)
+            SizedBox(
+              width: 50,
+              child: TextField(
+                controller: _repeatTimes,
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                      vertical: 8.0, horizontal: 8.0),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  // 判定輸入的值是否有超出範圍
+                  int intValue = int.tryParse(value) ?? 0;
+                  if (intValue < 1) {
+                    _repeatTimes.text = "1";
+                  } else if (intValue > 999) {
+                    _repeatTimes.text = "999";
+                  }
+                  // 移動光標到文本框的末尾
+                  _repeatTimes.selection = TextSelection.fromPosition(TextPosition(offset: _repeatTimes.text.length));
+                },
+              ),
+            ),
+        ],
+      ),
+      leading: Radio<String>(
+        value: mode,
+        groupValue: _selectedDuration,
+        onChanged: (String? value) => _changeRepeatType(value!),
+      ),
+      onTap: () => _changeRepeatType(mode),
+    );
+  }
 
+  Future<void> _selectEndDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedEndDate,
+      firstDate: widget.nowTime,
+      locale: const Locale('zh', 'TW'), // 设置为中文
+      lastDate: DateTime(2050),
+    );
+    if (picked != null && picked != _selectedEndDate) {
+      setState(() {
+        _selectedEndDate = picked;
+      });
+    }
+  }
+
+  void _EndDateSetState(String? value) {
+    _changeRepeatType(value!);
+    if (value == "to") {
+      _selectEndDate(context);
+    }
+  }
+  Widget _buildToEndDate(){
+    String mode = "to";
+    return ListTile(
+      title: Text(
+        _selectedDuration == mode
+          ? "直到 "+formatDateTime(time: _selectedEndDate, showTime: false)
+          : '至',
+      ),
+      leading: Radio<String>(
+        value: mode,
+        groupValue: _selectedDuration,
+        onChanged: (String? value) => _EndDateSetState(value),
+      ),
+      onTap: () => _EndDateSetState(mode),
+    );
+  }
 }
