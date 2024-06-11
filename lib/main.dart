@@ -171,22 +171,155 @@ class BottomBar extends StatelessWidget{
 }
 
 // ---- 測試頁面 ---
-class JourneyPage extends StatefulWidget{
+class JourneyPage extends StatefulWidget {
   @override
-  State<JourneyPage> createState() => _JourenyPageState();
+  State<JourneyPage> createState() => _JourneyPageState();
 }
-class _JourenyPageState extends State<JourneyPage>{
-  bool isSwitched = false;
+
+class _JourneyPageState extends State<JourneyPage> {
+  List<Schedule> _allEvents = [];
+  List<Schedule> _searchResults = [];
+  TextEditingController _searchController = TextEditingController();
+  FocusNode _focusNode = FocusNode();
 
   @override
-  Widget build(BuildContext context){
+  void initState() {
+    super.initState();
+    _loadSchedules();
+  }
+
+  Future<void> _loadSchedules() async {
+    ScheduleDatabase db = ScheduleDatabase();
+    List<Schedule> schedules = await db.getAllSchedule();
+    setState(() {
+      _allEvents = schedules;
+      _searchResults = schedules;
+    });
+  }
+
+  void _searchEvents(String query) {
+    final results = _allEvents.where((event) {
+      final name = event.name.toLowerCase().replaceAll(' ', '');
+      final searchQuery = query.toLowerCase().replaceAll(' ', '');
+      return name.contains(searchQuery);
+    }).toList();
+    setState(() {
+      _searchResults = results;
+    });
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    final DateFormat formatter = DateFormat('yyyy/MM/dd HH:mm');
+    return formatter.format(dateTime);
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    _searchEvents('');
+  }
+
+  void _onEventTap(Schedule event) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(event.name),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('開始時間: ${_formatDateTime(event.startDateTime)}'),
+              Text('結束時間: ${_formatDateTime(event.endDateTime)}'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => CreateSchedulePage(schedule: event)),
+                );
+
+                if (result == true) {
+                  _loadSchedules();
+                }
+
+                Navigator.of(context).pop();
+              },
+              child: Text('編輯'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('關閉'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _hideKeyboard() {
+    _focusNode.unfocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Text("尚未完成")
+      appBar: AppBar(
+        title: Text('搜尋'),
+      ),
+      body: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    focusNode: _focusNode,
+                    decoration: InputDecoration(
+                      labelText: '關鍵字',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.search),
+                      suffixIcon: IconButton(
+                        icon: Icon(Icons.clear),
+                        onPressed: _clearSearch,
+                      ),
+                    ),
+                    onChanged: _searchEvents,
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(Icons.keyboard_hide),
+                  onPressed: _hideKeyboard,
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _searchResults.isEmpty
+                ? Center(child: Text('沒有搜尋結果。'))
+                : ListView.builder(
+              itemCount: _searchResults.length,
+              itemBuilder: (context, index) {
+                final event = _searchResults[index];
+                return ListTile(
+                  title: Text(event.name),
+                  subtitle: Text('${_formatDateTime(event.startDateTime)} - ${_formatDateTime(event.endDateTime)}'),
+                  onTap: () => _onEventTap(event),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
+
 
 // ---- 行程操作 ---
 class BusinessPage extends StatefulWidget{
