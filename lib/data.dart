@@ -1,7 +1,8 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/material.dart';
 
-
+enum EventType {singleDay, allDay, multiDay, multiDayAllDay}
 abstract class DataConvertible{
   Map<String, dynamic> toMap() => throw UnimplementedError();
   static DataConvertible fromMap(Map<String, dynamic> map) => throw UnimplementedError();
@@ -14,16 +15,22 @@ class Schedule implements DataConvertible{
   remarks:   備註
   startTime: 開始時間
   endTime:   結束時間
+  color:     行程顏色
+  eventType: 事件類型(單日、整天、跨日)
    */
   int? id;
   String name, remarks;
   String startTime, endTime;
+  String color;
+  EventType eventType;
 
   Schedule({  // 建構函數
     this.id,
     required this.name,
     this.remarks = "",
     String? startTime, String? endTime,
+    required this.color,
+    required this.eventType,
   }):
       startTime = startTime ?? DateTime.now().toIso8601String(),
       endTime = endTime ?? DateTime.now().add(Duration(hours: 1)).toIso8601String();
@@ -36,6 +43,8 @@ class Schedule implements DataConvertible{
       'name': name,
       'remarks': remarks,
       'startTime': startTime, 'endTime': endTime,
+      'color': color,
+      'eventType': eventType.index,
     };
   }
 
@@ -45,8 +54,14 @@ class Schedule implements DataConvertible{
       name: map['name'],
       remarks: map['remarks'],
       startTime: map['startTime'], endTime: map['endTime'],
+      color: map['color'],
+      eventType: EventType.values[map['eventType']],
     );
   }
+
+  DateTime get startDateTime => DateTime.parse(startTime);
+  DateTime get endDateTime => DateTime.parse(endTime);
+  Color get eventColor => Color(int.parse('0xff' + color));
 
   @override
   String toString(){
@@ -54,7 +69,9 @@ class Schedule implements DataConvertible{
         "name: $name, "
         "remarks: $remarks, "
         "startTime: ${DateTime.parse(startTime)}, "
-        "endTime: ${DateTime.parse(endTime)}}";
+        "endTime: ${DateTime.parse(endTime)}, "
+        "color: $color,"
+        "eventType: $eventType}";
   }
 }
 
@@ -188,16 +205,48 @@ class ScheduleDatabase extends BaseDatabase{
         name TEXT NOT NULL,
         remarks TEXT,
         startTime TEXT NOT NULL,
-        endTime TEXT NOT NULL
+        endTime TEXT NOT NULL,
+        color TEXT NOT NULL,
+        eventType INTEGER NOT NULL
       )
       '''
+    );
+  }
+
+  Future<int> update(Schedule schedule) async{
+    // 更新資料
+    final Database db = await database;
+    return db.update(
+        tableName,
+        schedule.toMap(),
+        where: 'id = ?',
+        whereArgs: [schedule.id]
     );
   }
 
   Future<List<Schedule>> getAllSchedule() async{
     // 取得資料表內的所有行程
     final List<Map<String, dynamic>> maps = await super.getTableContents(tableName);
-    return List.generate(maps.length, (i) => Schedule.fromMap(maps[i]));
+    List<Schedule> schedules = List.generate(maps.length, (i) {
+      return Schedule.fromMap(maps[i]);
+    });
+
+    // 添加日志记录以验证数据
+    for (var schedule in schedules) {
+      print("Loaded schedule: $schedule");
+    }
+
+    return schedules;
+  }
+
+  Future<void> deleteAllSchedules() async {
+    // 刪除資料表中的所有行程
+    final List<Schedule> schedules = await getAllSchedule();
+    for (var schedule in schedules) {
+      if (schedule.id != null) {
+        await super.delete(schedule.id!);
+      }
+    }
   }
 }
 
