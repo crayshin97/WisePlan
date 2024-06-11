@@ -3,24 +3,28 @@ import 'package:intl/intl.dart';
 
 const Map<int, String> weekMap = {1: "一", 2:"二", 3:"三", 4:"四", 5:"五", 6:"六", 7:"日"};  // 星期中文映射
 const MaxYear = 2100;
-String formatDateTime({required DateTime time, bool showYear=true, bool showWeek=true, bool showTime=true, bool allFalse=false, bool onlyTime=false}){   // 時間格式化輸出
+const List<Color> colorOption = [
+  Color(0xFFF44336),  // 紅色
+  Color(0xFF4CAF50),  // 綠色
+  Color(0xFF2196F3),  // 藍色
+  Color(0xFFA98721),  // 黃色
+  Color(0xC0FF9800),  // 橘色
+  Color(0xFF9C27B0),  // 紫色
+  Color(0xFF9E9E9E),  // 灰色
+];
+bool isSameDay(DateTime date1, DateTime date2){
+  return date1.year == date2.year &&
+        date1.month == date2.month &&
+        date1.day == date2.day;
+}
+String formatDateTime({required DateTime time, bool showYear=true, bool showTime=true}){   // 時間格式化輸出
   String result = "";
-  if(onlyTime){
-    result += "${NumberFormat('00').format(time.hour)}:${NumberFormat('00').format(time.minute)}";
-    return result;
-  }
-  if(allFalse){
-    showYear = false;
-    showWeek = false;
-    showTime = false;
-  }
+
   if(showYear){
     result += "${time.year}年";
   }
-  result += "${time.month}月${time.day}日";
-  if(showWeek) {
-    result += " 周${weekMap[time.weekday]}";
-  }
+  result += "${time.month}月${time.day}日 周${weekMap[time.weekday]}";
+
   if(showTime) {
     result += " ${NumberFormat('00').format(time.hour)}:${NumberFormat('00').format(time.minute)}";
   }
