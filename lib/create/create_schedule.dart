@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:wiseplan/common_function.dart';
 import 'package:wiseplan/create/repeat.dart';
+import 'package:wiseplan/data.dart';
+import 'package:intl/intl.dart';
 
 
 class CreateSchedulePage extends StatefulWidget{
+  final Schedule? schedule;
+
+  CreateSchedulePage({this.schedule});
+
   @override
   State<CreateSchedulePage> createState() => _CreateSchedulePage();
 }
@@ -13,15 +19,32 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
   final TextEditingController _nameController = TextEditingController();  // 行程名稱
   final TextEditingController _addressController = TextEditingController();  // 位置
   final TextEditingController _remarkController = TextEditingController();   // 備註
-  final Color eventColor = Colors.green;  // 行程顏色
+  late Color eventColor;  // 行程顏色
   late DateTime _startTime, _endTime;   // 開始跟結束的時間
-  bool allDay = false;
+  late bool allDay;
 
   @override
   void initState(){  // 初始化時間
     super.initState();
-    _startTime = _getStartTime();
-    _endTime = _startTime.add(const Duration(hours: 1));
+    if(widget.schedule != null){
+      _nameController.text = widget.schedule!.name;
+      _remarkController.text = widget.schedule!.remarks;
+      _startTime = widget.schedule!.startDateTime;
+      _endTime = widget.schedule!.endDateTime;
+      eventColor = widget.schedule!.eventColor;
+      if(widget.schedule!.eventType == EventType.allDay ||
+         widget.schedule!.eventType == EventType.multiDayAllDay){
+        allDay = true;
+      } else{
+        allDay = false;
+      }
+    }
+    else{
+      _startTime = _getStartTime();
+      _endTime = _startTime.add(const Duration(hours: 1));
+      eventColor = Color(0xFF4CAF50);  // 綠色
+      allDay = false;
+    }
   }
 
   static DateTime _getStartTime(){  // 取得開始時間，預設為進入頁面的時間點+1小的整點
@@ -36,15 +59,45 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
     );
   }
 
-  void _submitForm(){
+  void _submitForm() async {
     // 提交建立行程
     if(_formKey.currentState?.validate() ?? false){
       _formKey.currentState?.save();
-      print("Name ${_nameController.text}");
-      print("startTime: $_startTime");
-      print("endTime: $_endTime");
 
-      Navigator.of(context).pop();
+      EventType eventType;
+      if(isSameDay(_startTime, _endTime)){
+        if(allDay){
+          eventType = EventType.allDay;
+        } else{
+          eventType = EventType.singleDay;
+        }
+      } else{
+        if(allDay){
+          eventType = EventType.multiDayAllDay;
+        } else{
+          eventType = EventType.multiDay;
+        }
+      }
+
+      Schedule schedule = Schedule(
+        id: widget.schedule?.id,
+        name: _nameController.text,
+        remarks: _remarkController.text,
+        startTime: _startTime.toIso8601String(),
+        endTime: _endTime.toIso8601String(),
+        color: eventColor.value.toRadixString(16),
+        eventType: eventType,
+      );
+
+      ScheduleDatabase db = ScheduleDatabase();
+      if(widget.schedule != null){
+        await db.update(schedule);
+        print('update successful');
+      } else {
+        await db.insert(schedule);
+        print("save successful");
+      }
+      Navigator.pop(context, true);
     }
   }
 
@@ -101,7 +154,32 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
     }
   }
 
-
+  Widget _buildColorPicker() {
+    return DropdownButtonFormField<Color>(
+      value: eventColor,
+      decoration: InputDecoration(
+        labelText: '選擇顏色',
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+      ),
+      onChanged: (Color? newValue) {
+        setState(() {
+          eventColor = newValue!;
+        });
+      },
+      items: colorOption.map<DropdownMenuItem<Color>>((Color color) {
+        return DropdownMenuItem<Color>(
+          value: color,
+          child: Container(
+            width: 24,
+            height: 24,
+            color: color,
+          ),
+        );
+      }).toList(),
+    );
+  }
 
   Widget _buildDateTime(bool isStart){
     DateTime time = isStart ? _startTime : _endTime;
@@ -116,7 +194,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0)
                 ),
-                child: systemText(text: formatDateTime(time: time, allFalse: true), size: 4.0)
+                child: systemText(text: DateFormat("M月d日").format(time), size: 4.0)
             ),
           ),
 
@@ -128,10 +206,9 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8.0)
                   ),
-                  child: systemText(text: formatDateTime(time: time, onlyTime: true), size: 4.0)
+                  child: systemText(text: DateFormat("HH:mm").format(time), size: 4.0)
               ),
             ),
-            // Container(child: systemText(text: formatDateTime(time: time, onlyTime: true), size: 4.0))
         ],
       ),
     );
@@ -223,24 +300,25 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
               ),
               // Divider(),
 
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () => _showRepeatPage(),
-                  child: Container(
-                    height: componentHeight,
-                    width: double.infinity,
-                    child: Row(
-                      children: [
-                        Icon(Icons.repeat, color: eventColor),
-                        SizedBox(width: 8),
-                        systemText(text: "重複")
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              // Material(
+              //   color: Colors.transparent,
+              //   child: InkWell(
+              //     onTap: () => _showRepeatPage(),
+              //     child: Container(
+              //       height: componentHeight,
+              //       width: double.infinity,
+              //       child: Row(
+              //         children: [
+              //           Icon(Icons.repeat, color: eventColor),
+              //           SizedBox(width: 8),
+              //           systemText(text: "重複")
+              //         ],
+              //       ),
+              //     ),
+              //   ),
+              // ),
 
+              _buildColorPicker(),
             ],
           ),
         ),
@@ -248,40 +326,4 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
 
     );
   }
-}
-
-Widget _buildGridView({
-  required int start,
-  required int timeLength,
-  required int selectType,
-  required Function(int) onChange,
-}) {
-  return Container(
-    height: 120,
-    child: ListWheelScrollView(
-      itemExtent: 40,
-      diameterRatio: 2.5,
-      physics: FixedExtentScrollPhysics(),
-      onSelectedItemChanged: (newValue) {
-        onChange(newValue + start);
-      },
-      controller: FixedExtentScrollController(initialItem: selectType - start),
-      children: List.generate(timeLength, (value) {
-        return Center(
-          child: Container(
-            height: 40,
-            color: value + start == selectType ? Colors.blue.withOpacity(0.3) : null,
-            child: Center(
-              child: Text('${start + value}'),
-            ),
-          ),
-        );
-      }),
-    ),
-  );
-}
-
-int getDaysInMonth(int year, int month) {
-  // 某年某月有幾天
-  return DateTime(year, month + 1, 0).day;
 }
