@@ -3,7 +3,12 @@ import 'package:wiseplan/common_function.dart';
 
 class SettingPage extends StatefulWidget{
   final Function(bool) saveThemeMode;
-  SettingPage({Key? key, required this.saveThemeMode}) : super(key: key);
+  final void Function(bool) onThemeModeChanged;
+
+  SettingPage({
+    required this.saveThemeMode,
+    required this.onThemeModeChanged,
+  });
 
   @override
   State<SettingPage> createState() => _SettingPageState();
@@ -74,7 +79,10 @@ class _SettingPageState extends State<SettingPage>{
               buildSwitchListTile(
                 title: systemText(text: "深色模式"),
                 value: Theme.of(context).brightness == Brightness.dark,
-                onChange: (value){setState(() => widget.saveThemeMode(value));}
+                onChange: (value) async {
+                  await widget.saveThemeMode(value);
+                  widget.onThemeModeChanged(value);
+                }
               ),
             ]
           ), // 顯示設定
