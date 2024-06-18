@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 class CreateSchedulePage extends StatefulWidget{
   final Schedule? schedule;
 
-  CreateSchedulePage({this.schedule});
+  const CreateSchedulePage({super.key, this.schedule});
 
   @override
   State<CreateSchedulePage> createState() => _CreateSchedulePage();
@@ -42,7 +42,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
     else{
       _startTime = _getStartTime();
       _endTime = _startTime.add(const Duration(hours: 1));
-      eventColor = Color(0xFF4CAF50);  // 綠色
+      eventColor = const Color(0xFF4CAF50);  // 綠色
       allDay = false;
     }
   }
@@ -190,7 +190,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
           GestureDetector(
             onTap: () => _selectDate(context, isStart),
             child: Container(
-                padding: EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(8.0),
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0)
                 ),
@@ -202,7 +202,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
             GestureDetector(
               onTap: () => _selectTime(context, isStart),
               child: Container(
-                  padding: EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8.0)
                   ),
@@ -245,14 +245,15 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
             children: <Widget>[
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: "標題",
                   hintStyle: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                 ),
-                style: TextStyle(fontSize: 30),
+                style: const TextStyle(fontSize: 30),
                 validator: (value){
-                  if(value == null || value.isEmpty)
+                  if(value == null || value.isEmpty) {
                     return "尚未輸入標題";
+                  }
                   return null;
                 }
               ),
@@ -270,7 +271,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
                   Row(
                     children: [
                       _buildDateTime(true),
-                      Container(
+                      const SizedBox(
                         width: 40,
                         child: Icon(Icons.arrow_forward),
                       ),
@@ -279,8 +280,8 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
                   ),
                 ],
               ),
-              SizedBox(height: 20),
-              Divider(),
+              const SizedBox(height: 20),
+              const Divider(),
 
               buildTextField(
                 controller: _addressController,

@@ -33,7 +33,7 @@ class Schedule implements DataConvertible{
     required this.eventType,
   }):
       startTime = startTime ?? DateTime.now().toIso8601String(),
-      endTime = endTime ?? DateTime.now().add(Duration(hours: 1)).toIso8601String();
+      endTime = endTime ?? DateTime.now().add(const Duration(hours: 1)).toIso8601String();
 
   @override
   Map<String, dynamic> toMap(){
@@ -61,7 +61,7 @@ class Schedule implements DataConvertible{
 
   DateTime get startDateTime => DateTime.parse(startTime);
   DateTime get endDateTime => DateTime.parse(endTime);
-  Color get eventColor => Color(int.parse('0xff' + color));
+  Color get eventColor => Color(int.parse('0xff$color'));
 
   @override
   String toString(){
@@ -170,7 +170,7 @@ abstract class BaseDatabase{
   }
   Future<void> _createDB(Database db, int version) {
     // 建立資料表，由子類別 override
-    throw UnimplementedError('_createDB 沒有被 ${tableName} override');
+    throw UnimplementedError('_createDB 沒有被 $tableName override');
   }
 
   Future<int> insert(DataConvertible data) async{
