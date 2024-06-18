@@ -5,7 +5,7 @@ class RepeatPage extends StatefulWidget {
   final Color eventColor;  // 行程顏色
   final DateTime nowTime;  // 開始時間
 
-  RepeatPage({required this.eventColor, required this.nowTime});
+  const RepeatPage({super.key, required this.eventColor, required this.nowTime});
 
   @override
   _RepeatPageState createState() => _RepeatPageState();
@@ -19,14 +19,14 @@ class _RepeatPageState extends State<RepeatPage> {
   static const List<String> MODES = ["天", "周", "個月", "年"];  // 重複文字
   static const List<int> MODUPLIMIT = [999, 99, 99, 10];      // 重複上限
   // 周重複
-  List<bool> _selectedWeekDays = List.generate(7, (weekday) => false);
+  final List<bool> _selectedWeekDays = List.generate(7, (weekday) => false);
   // 月重複
-  List<bool> _selectedMonthDays = List.generate(31, (day) => false);
+  final List<bool> _selectedMonthDays = List.generate(31, (day) => false);
   static const List<String> MONTHMODE = ["day", "week", "month"];
   late Map<String, String> monthModes;
   String _selectedMonthMode = MONTHMODE[0];
   // 年重複
-  List<bool> _selectedYearMonths = List.generate(12, (month) => false);
+  final List<bool> _selectedYearMonths = List.generate(12, (month) => false);
   static const List<String> YEARMODE = ["day", "month", "year"];
   late Map<String, String> yearModes;
   String _selectedYearMode = YEARMODE[0];
@@ -58,10 +58,11 @@ class _RepeatPageState extends State<RepeatPage> {
       } else{
         repeatText = monthModes[_selectedMonthMode];
       }
-      if(repeatCount == "1")
+      if(repeatCount == "1") {
         text = "每月的";
-      else
+      } else {
         text = "每隔 $repeatCount 個月的";
+      }
 
       text = "$text $repeatText此活動";
     } else if(_selectedMode == "年"){
@@ -115,7 +116,7 @@ class _RepeatPageState extends State<RepeatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('重複'),
+        title: const Text('重複'),
         actions: <Widget>[
           TextButton(
             onPressed: () {
@@ -155,9 +156,9 @@ class _RepeatPageState extends State<RepeatPage> {
       children: [
         Text(
           _repeatTitle,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         Column(
           children: [
             buildCategory(  // 用card包住
@@ -192,12 +193,12 @@ class _RepeatPageState extends State<RepeatPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: 16),
-        Text(
+        const SizedBox(height: 16),
+        const Text(
           '選擇重複時長',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         Column(
           children: [
             _buildListTile(
@@ -249,13 +250,13 @@ class _RepeatPageState extends State<RepeatPage> {
     return ListTile(
       title: Row(
         children: [
-          Text("每"),
+          const Text("每"),
           Container(
             width: 30,
-            margin: EdgeInsets.symmetric(horizontal: 8.0),
+            margin: const EdgeInsets.symmetric(horizontal: 8.0),
             child: TextField(
               controller: controller,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: 8.0),
                 border: UnderlineInputBorder(
@@ -305,7 +306,7 @@ class _RepeatPageState extends State<RepeatPage> {
 
   Widget _buildWeekDaysSelector() {
     return Container(
-      padding: EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: List.generate(7, (day) {
@@ -316,7 +317,7 @@ class _RepeatPageState extends State<RepeatPage> {
                 _updateRepeatTitle();
               }),
               child: Container(
-                padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+                padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
                 decoration: BoxDecoration(
                   color: _selectedWeekDays[day] ? widget.eventColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(8.0),
@@ -346,11 +347,11 @@ class _RepeatPageState extends State<RepeatPage> {
       padding: EdgeInsets.only(top: paddingTop),
       child: LayoutBuilder(
         builder: (context, constraints){
-          return Container(
+          return SizedBox(
             width: constraints.maxWidth * widthFactor,
             child: GridView.builder(
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
                 crossAxisSpacing: 8.0,
@@ -464,7 +465,7 @@ class _RepeatPageState extends State<RepeatPage> {
               width: 50,
               child: TextField(
                 controller: _repeatTimes,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                       vertical: 8.0, horizontal: 8.0),
@@ -520,7 +521,7 @@ class _RepeatPageState extends State<RepeatPage> {
     return ListTile(
       title: Text(
         _selectedDuration == mode
-          ? "直到 "+formatDateTime(time: _selectedEndDate, showTime: false)
+          ? "直到 ${formatDateTime(time: _selectedEndDate, showTime: false)}"
           : '至',
       ),
       leading: Radio<String>(
