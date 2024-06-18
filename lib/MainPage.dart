@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:wiseplan/data.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:wiseplan/search_page.dart';
 
 void main(){
   Intl.defaultLocale = 'zh-TW';
@@ -86,9 +87,9 @@ class _HomeState extends State<Home>{
     final List<Widget> _widgetOptions = <Widget> [
       // 頁面選項
       CalendarPage(key: UniqueKey()),
-      JourneyPage(),
+      SearchPage(),
       CreateSchedulePage(),
-      BusinessPage(),
+      JourneyPage(),
       SettingPage(saveThemeMode: widget.saveThemeMode, onThemeModeChanged: widget.onThemeModeChanged),
     ];
     bool showBottomBar = _selectedIndex < 2;  // 顯示頁尾(1,2頁)
