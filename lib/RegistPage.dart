@@ -1,11 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:wiseplan/userDataBase.dart'; // 更新引用
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:wiseplan/common_function.dart';
 
 class RegistPage extends StatelessWidget {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
-  final UserDatabase dbHelper = UserDatabase(); // 更新引用
+  final TextEditingController _emailController = TextEditingController();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  Future<void> register(BuildContext context) async {
+    String username = _usernameController.text;
+    String email = _emailController.text;
+    String password = _passwordController.text;
+    String confirmPassword = _confirmPasswordController.text;
+
+    if(username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+      _showDialog(context, '錯誤', '請填寫完整資訊');
+      return;
+    } else if(password != confirmPassword){
+      _showDialog(context, '錯誤', '密碼不一致');
+      return;
+    }
+    try{
+      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      _showDialog(context, "成功", '註冊成功: ${userCredential.user!.email}', isSuccessful: true);
+    } on FirebaseAuthException catch (e) {
+      String errorMessage = getErrorMessage(e.code);
+      _showDialog(context, '錯誤', '註冊失敗: $errorMessage');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +45,12 @@ class RegistPage extends StatelessWidget {
           children: [
             TextField(
               controller: _usernameController,
-              decoration: InputDecoration(border: OutlineInputBorder(), labelText: "帳號"),
+              decoration: InputDecoration(border: OutlineInputBorder(), labelText: "使用者名稱"),
+            ),
+            SizedBox(height: 20),
+            TextField(
+              controller: _emailController,
+              decoration: InputDecoration(border: OutlineInputBorder(), labelText: "email"),
             ),
             SizedBox(height: 20),
             TextField(
@@ -37,32 +69,13 @@ class RegistPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ElevatedButton(
-                  onPressed: () async {
-                    String username = _usernameController.text;
-                    String password = _passwordController.text;
-                    String confirmPassword = _confirmPasswordController.text;
-
-                    if (username.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-                      _showDialog(context, '錯誤', '請填寫完整資訊');
-                    } else if (password != confirmPassword) {
-                      _showDialog(context, '錯誤', '密碼不一致');
-                    } else {
-                      Map<String, dynamic> user = {
-                        'username': username,
-                        'password': password,
-                      };
-                      await dbHelper.insertUser(user);
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: Text("註冊"),
+                  onPressed: () => Navigator.pop(context),
+                  child: Text("返回"),
                 ),
                 SizedBox(width: 10),
                 ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text("返回"),
+                  onPressed: () => register(context),
+                  child: Text("註冊"),
                 ),
               ],
             ),
@@ -72,7 +85,7 @@ class RegistPage extends StatelessWidget {
     );
   }
 
-  void _showDialog(BuildContext context, String title, String content) {
+  void _showDialog(BuildContext context, String title, String content, {bool isSuccessful = false}) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -83,6 +96,9 @@ class RegistPage extends StatelessWidget {
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
+                if(isSuccessful){
+                  Navigator.of(context).pop();
+                }
               },
               child: Text('確定'),
             ),

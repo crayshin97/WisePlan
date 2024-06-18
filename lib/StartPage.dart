@@ -1,12 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:wiseplan/MainPage.dart';
 import 'package:wiseplan/RegistPage.dart';
-import 'package:wiseplan/userDataBase.dart'; // 更新引用
+import 'package:firebase_auth/firebase_auth.dart';
 
 class StartPage extends StatelessWidget {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final UserDatabase dbHelper = UserDatabase(); // 更新引用
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final TextEditingController _emailController = TextEditingController();
+
+  Future<void> _login(BuildContext context) async {
+    String username = _usernameController.text;
+    String email = _emailController.text;
+    String password = _passwordController.text;
+
+    if(email.isEmpty || password.isEmpty){
+      _showDialog(context, "錯誤", "請輸入帳號和密碼");
+      return;
+    }
+
+    try {
+      UserCredential userCredential = await _auth.signInWithEmailAndPassword(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => MainPage(user: userCredential.user)),
+      );
+    } on FirebaseAuthException catch (e) {
+      _showDialog(context, '錯誤', '帳號或密碼錯誤');
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +63,8 @@ class StartPage extends StatelessWidget {
               ),
               SizedBox(height: 20),
               TextField(
-                controller: _usernameController,
-                decoration: InputDecoration(border: OutlineInputBorder(), labelText: "帳號"),
+                controller: _emailController,
+                decoration: InputDecoration(border: OutlineInputBorder(), labelText: "email"),
               ),
               SizedBox(height: 20),
               TextField(
@@ -51,29 +77,7 @@ class StartPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ElevatedButton(
-                    onPressed: () async {
-                      String username = _usernameController.text;
-                      String password = _passwordController.text;
-
-                      if (username.isEmpty || password.isEmpty) {
-                        _showDialog(context, '錯誤', '請輸入帳號和密碼');
-                      } else {
-                        final user = await dbHelper.getUser(username);
-                        if (user != null && user['password'] == password) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => MainPage(
-                                //username: username,
-                                //password: password,
-                              ),
-                            ),
-                          );
-                        } else {
-                          _showDialog(context, '錯誤', '帳號或密碼錯誤');
-                        }
-                      }
-                    },
+                    onPressed: () => _login(context),
                     child: Text("登入"),
                   ),
                   SizedBox(width: 10),
