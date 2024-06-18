@@ -6,13 +6,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:wiseplan/data.dart';
+import 'package:wiseplan/search_page.dart';
 
 void main(){
   Intl.defaultLocale = 'zh-TW';
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -46,13 +49,13 @@ class _MyAppState extends State<MyApp>{
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
       themeMode: _themeMode,
-      localizationsDelegates: [
+      localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: [
-        const Locale('zh', 'TW'), // 支持中文
+      supportedLocales: const [
+        Locale('zh', 'TW'), // 支持中文
       ],
       home: Home(
           saveThemeMode: _saveThemeMode,
@@ -64,7 +67,7 @@ class _MyAppState extends State<MyApp>{
 class Home extends StatefulWidget {
   final Function(bool) saveThemeMode;
   final void Function(bool) onThemeModeChanged;
-  Home({
+  const Home({
     Key? key,
     required this.saveThemeMode,
     required this.onThemeModeChanged,
@@ -75,21 +78,22 @@ class Home extends StatefulWidget {
 }
 class _HomeState extends State<Home>{
   int _selectedIndex = 0;
-  List<Widget> _widgetOptions = [];
+  final List<Widget> widgetOptions = [];//_widgetOptions改成widgetOptions
 
   @override
   Widget build(BuildContext context){
-    final List<Widget> _widgetOptions = <Widget> [
+    final List<Widget> widgetOptions = <Widget> [
       // 頁面選項
       CalendarPage(key: UniqueKey()),
-      JourneyPage(),
-      CreateSchedulePage(),
-      BusinessPage(),
+      const SearchPage(), // 新增的搜尋頁面
+      //const JourneyPage(),
+      const CreateSchedulePage(),
+      const BusinessPage(),
       SettingPage(saveThemeMode: widget.saveThemeMode, onThemeModeChanged: widget.onThemeModeChanged),
     ];
     bool showBottomBar = _selectedIndex < 2;  // 顯示頁尾(1,2頁)
 
-    void _onItemTapped(int index) async{
+    void onItemTapped(int index) async{
       // 切換頁面函數
       if(index < 2){
         // 切換頁面
@@ -100,12 +104,12 @@ class _HomeState extends State<Home>{
         // 進入的指定頁面
         final result = await Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => _widgetOptions.elementAt(index))
+          MaterialPageRoute(builder: (context) => widgetOptions.elementAt(index))
         );
 
         if(result == true){
           setState(() {
-            _widgetOptions[0] = CalendarPage(key: UniqueKey()); // 重新创建 CalendarPage
+            widgetOptions[0] = CalendarPage(key: UniqueKey()); // 重新创建 CalendarPage
             _selectedIndex = 0; // 切换回日历页面
           });
         }
@@ -114,11 +118,11 @@ class _HomeState extends State<Home>{
 
     return Scaffold(
       body: Center(
-        child: _widgetOptions.elementAt(_selectedIndex),
+        child: widgetOptions.elementAt(_selectedIndex),
       ),
       bottomNavigationBar: showBottomBar ? BottomBar(
         selectedIndex: _selectedIndex,
-        onItemTapped: _onItemTapped,
+        onItemTapped: onItemTapped,
       ) : null,
     );
   }
@@ -172,6 +176,8 @@ class BottomBar extends StatelessWidget{
 
 // ---- 測試頁面 ---
 class JourneyPage extends StatefulWidget{
+  const JourneyPage({super.key});
+
   @override
   State<JourneyPage> createState() => _JourenyPageState();
 }
@@ -180,7 +186,7 @@ class _JourenyPageState extends State<JourneyPage>{
 
   @override
   Widget build(BuildContext context){
-    return Scaffold(
+    return const Scaffold(
       body: Center(
         child: Text("尚未完成")
       ),
@@ -190,6 +196,8 @@ class _JourenyPageState extends State<JourneyPage>{
 
 // ---- 行程操作 ---
 class BusinessPage extends StatefulWidget{
+  const BusinessPage({super.key});
+
   @override
   State<BusinessPage> createState() => _BusinessPageState();
 }
@@ -199,7 +207,7 @@ class _BusinessPageState extends State<BusinessPage>{
   Widget build(BuildContext context){
     return Scaffold(
       appBar: AppBar(
-        title: Text('商業'),
+        title: const Text('商業'),
       ),
       body: Center(
         child: Column(
@@ -208,7 +216,9 @@ class _BusinessPageState extends State<BusinessPage>{
               title: Text(times.toString()),
               onTap: () async {
                 List<DataConvertible> schedules = await ScheduleDatabase().getAllSchedule();
-                schedules.forEach((schedule) => print(schedule));
+                for (var schedule in schedules) {
+                  print(schedule);
+                }
                 print("");
                 setState(() {
                   times += 1;
@@ -216,7 +226,7 @@ class _BusinessPageState extends State<BusinessPage>{
               },
             ),
             ListTile(
-              title: Text("刪除"),
+              title: const Text("刪除"),
               onTap: () async {
                 ScheduleDatabase db = ScheduleDatabase();
                 await db.deleteAllSchedules();
@@ -232,9 +242,10 @@ class _BusinessPageState extends State<BusinessPage>{
 
 
 class CalendarPage extends StatefulWidget {
+  @override
   final Key? key;
 
-  CalendarPage({this.key}): super(key: key);
+  const CalendarPage({this.key}): super(key: key);
   @override
   _CalendarPageState createState() => _CalendarPageState();
 }
@@ -298,8 +309,8 @@ class _CalendarPageState extends State<CalendarPage> {
         onHorizontalDragEnd: _onHorizontalDrag,
         child: Column(
           children: [
-            WeekdayHeader(),
-            SizedBox(height: 5),
+            const WeekdayHeader(),
+            const SizedBox(height: 5),
             Expanded(
               child: CalendarGrid(
                 selectedDate: _selectedDate,
@@ -315,6 +326,8 @@ class _CalendarPageState extends State<CalendarPage> {
 }
 
 class WeekdayHeader extends StatelessWidget {
+  const WeekdayHeader({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -326,8 +339,8 @@ class WeekdayHeader extends StatelessWidget {
             // decoration: BoxDecoration(
             //   border: Border.all(color: Colors.grey),
             // ),
-            padding: EdgeInsets.all(8.0),
-            child: Text(day, style: TextStyle(fontWeight: FontWeight.bold)),
+            padding: const EdgeInsets.all(8.0),
+            child: Text(day, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         );
       }).toList(),
@@ -340,7 +353,7 @@ class CalendarGrid extends StatelessWidget {
   final List<Schedule> events;
   final Function(BuildContext, DateTime) onDayPressed;
 
-  CalendarGrid({
+  const CalendarGrid({super.key, 
     required this.selectedDate,
     required this.events,
     required this.onDayPressed,
@@ -439,18 +452,18 @@ class EventPage extends StatelessWidget {
   final DateTime date;
   final List<Schedule> events;
 
-  EventPage({required this.date, required this.events});
+  const EventPage({super.key, required this.date, required this.events});
 
   String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime){
     switch(eventType){
       case EventType.singleDay:  // 一天之內:顯示時間
-        return DateFormat('HH:mm').format(startTime) + ' ~ ' + DateFormat('HH:mm').format(endTime);
+        return '${DateFormat('HH:mm').format(startTime)} ~ ${DateFormat('HH:mm').format(endTime)}';
       case EventType.allDay:  // 整天:顯示整天
         return "整天";
       case EventType.multiDay:  // 多天:顯示範圍日期跟時間
-        return DateFormat('M月d日 HH:mm').format(startTime) + ' ~ ' + DateFormat('M月d日 HH:mm').format(endTime);
+        return '${DateFormat('M月d日 HH:mm').format(startTime)} ~ ${DateFormat('M月d日 HH:mm').format(endTime)}';
       case EventType.multiDayAllDay:  // 多天整天:顯示範圍日期
-        return DateFormat('M月d日').format(startTime) + ' ~ ' + DateFormat('M月d日').format(endTime);
+        return '${DateFormat('M月d日').format(startTime)} ~ ${DateFormat('M月d日').format(endTime)}';
     }
   }
 
@@ -497,11 +510,11 @@ class EventPage extends StatelessWidget {
 class EventDetailPage extends StatelessWidget {
   final Schedule event;
 
-  EventDetailPage({required this.event});
+  const EventDetailPage({super.key, required this.event});
 
   void _copyEvent(BuildContext context) {
     // 复制操作
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Event copied')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Event copied')));
   }
 
   void _editEvent(BuildContext context) async{
@@ -523,15 +536,15 @@ class EventDetailPage extends StatelessWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text('確定要將此活動刪除嗎'),
+          title: const Text('確定要將此活動刪除嗎'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text('取消'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text('刪掉'),
+              child: const Text('刪掉'),
             ),
           ],
         );
@@ -552,13 +565,13 @@ class EventDetailPage extends StatelessWidget {
         children: [
           Text(
             formatDateTime(time: dateTime, showYear: false, showTime: false),
-            style: TextStyle(fontSize: 20),
+            style: const TextStyle(fontSize: 20),
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           if(eventType == EventType.singleDay || eventType == EventType.multiDay)
             Text(
               DateFormat("HH:mm").format(dateTime),
-              style: TextStyle(fontSize: 20),
+              style: const TextStyle(fontSize: 20),
             )
         ],
       ),
@@ -574,38 +587,38 @@ class EventDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${event.name}', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-            SizedBox(height: 8),
+            Text(event.name, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
             Row(
               children: [
                 _buildDateTime(event.eventType, event.startDateTime),
-                Container(
+                const SizedBox(
                   width: 40,
                   child: Icon(Icons.arrow_forward),
                 ),
                 _buildDateTime(event.eventType, event.endDateTime),
               ],
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Text(
-              '備註： ' + (event.remarks.isEmpty ? "無備註" : event.remarks),
-              style: TextStyle(fontSize: 20),
+              '備註： ${event.remarks.isEmpty ? "無備註" : event.remarks}',
+              style: const TextStyle(fontSize: 20),
             ),
-            Spacer(),
+            const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 ElevatedButton(
                   onPressed: () => _copyEvent(context),
-                  child: Text('複製'),
+                  child: const Text('複製'),
                 ),
                 ElevatedButton(
                   onPressed: () => _editEvent(context),
-                  child: Text('修改'),
+                  child: const Text('修改'),
                 ),
                 ElevatedButton(
                   onPressed: () => _deleteEvent(context),
-                  child: Text('刪除'),
+                  child: const Text('刪除'),
                 ),
               ],
             )

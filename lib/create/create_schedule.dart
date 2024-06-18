@@ -3,12 +3,15 @@ import 'package:wiseplan/common_function.dart';
 import 'package:wiseplan/create/repeat.dart';
 import 'package:wiseplan/data.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 
 class CreateSchedulePage extends StatefulWidget{
   final Schedule? schedule;
 
-  CreateSchedulePage({this.schedule});
+  const CreateSchedulePage({super.key, this.schedule});
 
   @override
   State<CreateSchedulePage> createState() => _CreateSchedulePage();
@@ -22,6 +25,8 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
   late Color eventColor;  // 行程顏色
   late DateTime _startTime, _endTime;   // 開始跟結束的時間
   late bool allDay;
+  late FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
+  List<DateTime> _notificationTimes = [];
 
   @override
   void initState(){  // 初始化時間
@@ -42,9 +47,19 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
     else{
       _startTime = _getStartTime();
       _endTime = _startTime.add(const Duration(hours: 1));
-      eventColor = Color(0xFF4CAF50);  // 綠色
+      eventColor = const Color(0xFF4CAF50);  // 綠色
       allDay = false;
     }
+
+    tz.initializeTimeZones();
+    flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+    var initializationSettingsAndroid = AndroidInitializationSettings("@mipmap/ic_launcher");
+    var initializationSettingsIOS = DarwinInitializationSettings();
+    var initializationSettings = InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: initializationSettingsIOS
+    );
+    flutterLocalNotificationsPlugin.initialize(initializationSettings);
   }
 
   static DateTime _getStartTime(){  // 取得開始時間，預設為進入頁面的時間點+1小的整點
@@ -52,10 +67,10 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
     return DateTime(now.year, now.month, now.day, now.hour+1);
   }
 
-  void _showRepeatPage() async{
+  void showRepeatPage() async{//_showRepeatPage改成showRepeatPage
     await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => RepeatPage(eventColor: eventColor, nowTime: _startTime))
+        context,
+        MaterialPageRoute(builder: (context) => RepeatPage(eventColor: eventColor, nowTime: _startTime))
     );
   }
 
@@ -190,7 +205,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
           GestureDetector(
             onTap: () => _selectDate(context, isStart),
             child: Container(
-                padding: EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(8.0),
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0)
                 ),
@@ -202,7 +217,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
             GestureDetector(
               onTap: () => _selectTime(context, isStart),
               child: Container(
-                  padding: EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8.0)
                   ),
@@ -212,6 +227,52 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
         ],
       ),
     );
+  }
+
+  void _scheduleNotifications() {
+    for (var notificationTime in _notificationTimes) {
+      _scheduleNotification(notificationTime, '行程提醒', '你的行程 ${_nameController.text} 即將開始');
+    }
+  }
+
+  void _scheduleNotification(DateTime dateTime, String title, String body) async {
+    var androidPlatformChannelSpecifics = AndroidNotificationDetails(
+      'your channel id',
+      'your channel name',
+      channelDescription: 'your channel description',
+      importance: Importance.max,
+      priority: Priority.high,
+      showWhen: false,
+    );
+
+    var iOSPlatformChannelSpecifics = DarwinNotificationDetails();
+    var platformChannelSpecifics = NotificationDetails(
+        android: androidPlatformChannelSpecifics, iOS: iOSPlatformChannelSpecifics);
+
+    await flutterLocalNotificationsPlugin.zonedSchedule(
+      0,
+      title,
+      body,
+      tz.TZDateTime.from(dateTime, tz.local),
+      platformChannelSpecifics,
+      androidAllowWhileIdle: true,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: DateTimeComponents.time, // This is optional based on your needs
+    );
+  }
+
+  Future<void> _selectNotificationTime(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (picked != null) {
+      DateTime now = DateTime.now();
+      DateTime notificationTime = DateTime(now.year, now.month, now.day, picked.hour, picked.minute);
+      setState(() {
+        _notificationTimes.add(notificationTime);
+      });
+    }
   }
 
 
@@ -245,14 +306,15 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
             children: <Widget>[
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: "標題",
                   hintStyle: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                 ),
-                style: TextStyle(fontSize: 30),
+                style: const TextStyle(fontSize: 30),
                 validator: (value){
-                  if(value == null || value.isEmpty)
+                  if(value == null || value.isEmpty) {
                     return "尚未輸入標題";
+                  }
                   return null;
                 }
               ),
@@ -270,7 +332,7 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
                   Row(
                     children: [
                       _buildDateTime(true),
-                      Container(
+                      const SizedBox(
                         width: 40,
                         child: Icon(Icons.arrow_forward),
                       ),
@@ -279,8 +341,8 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
                   ),
                 ],
               ),
-              SizedBox(height: 20),
-              Divider(),
+              const SizedBox(height: 20),
+              const Divider(),
 
               buildTextField(
                 controller: _addressController,
@@ -317,6 +379,11 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
               //     ),
               //   ),
               // ),
+
+              ElevatedButton(
+                onPressed: () => _selectNotificationTime(context),
+                child: Text("通知")
+              ),
 
               _buildColorPicker(),
             ],

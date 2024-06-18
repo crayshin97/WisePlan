@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "850636999959",
+    "project_id": "wiseplan-43f25",
+    "storage_bucket": "wiseplan-43f25.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:850636999959:android:d92ca8b3f953cb902e3b52",
+        "android_client_info": {
+          "package_name": "com.example.wiseplan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaV3DUQ7bSoD_wv407M7BZF4HlFk5uxtc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

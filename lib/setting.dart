@@ -5,7 +5,7 @@ class SettingPage extends StatefulWidget{
   final Function(bool) saveThemeMode;
   final void Function(bool) onThemeModeChanged;
 
-  SettingPage({
+  const SettingPage({super.key, 
     required this.saveThemeMode,
     required this.onThemeModeChanged,
   });

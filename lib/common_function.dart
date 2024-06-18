@@ -49,7 +49,7 @@ Widget buildSelectableItem({
     onTap: onTap,
     child: Container(
       alignment: align,
-      padding: EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       decoration: BoxDecoration(
         color: isSelected ? activateColor : Colors.transparent,
         shape: useCircle ? BoxShape.circle : BoxShape.rectangle,
@@ -111,18 +111,18 @@ Widget buildTextField({  // 建立文字框
   required String hintText,
   double componentHeight = 50.0,
 }) {
-  return Container(
+  return SizedBox(
     height: componentHeight,
     child: Row(
       children: [
         Icon(icon, color: color),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         Expanded(
           child: TextField(
             controller: controller,
             decoration: InputDecoration(
               hintText: hintText,
-              hintStyle: TextStyle(fontSize: 16),
+              hintStyle: const TextStyle(fontSize: 16),
               border: InputBorder.none,
             ),
           ),
