@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:wiseplan/data.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 void main(){
   Intl.defaultLocale = 'zh-TW';
@@ -13,6 +14,9 @@ void main(){
 }
 
 class MainPage extends StatefulWidget {
+  final User? user;
+
+  MainPage({this.user});
   @override
   State<MainPage> createState() => _MyAppState();
 }
