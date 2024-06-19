@@ -27,6 +27,7 @@ class RegistPage extends StatelessWidget {
         email: _emailController.text,
         password: _passwordController.text,
       );
+      await userCredential.user!.sendEmailVerification();  // 發送驗證郵件
       _showDialog(context, "成功", '註冊成功: ${userCredential.user!.email}', isSuccessful: true);
     } on FirebaseAuthException catch (e) {
       String errorMessage = getErrorMessage(e.code);

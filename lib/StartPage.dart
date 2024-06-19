@@ -24,10 +24,17 @@ class StartPage extends StatelessWidget {
         email: _emailController.text,
         password: _passwordController.text,
       );
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => MainPage(user: userCredential.user)),
-      );
+
+      if(userCredential.user!.emailVerified) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => MainPage(user: userCredential.user)),
+        );
+      } else{
+        _showDialog(context, '錯誤', '請先驗證您的電子郵件');
+        await _auth.signOut();
+      }
     } on FirebaseAuthException catch (e) {
       _showDialog(context, '錯誤', '帳號或密碼錯誤');
     }
