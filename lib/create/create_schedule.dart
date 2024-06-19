@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 
 class CreateSchedulePage extends StatefulWidget{
@@ -27,6 +29,8 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
   late bool allDay;
   late FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
   List<DateTime> _notificationTimes = [];
+  final DatabaseReference _databaseReference = FirebaseDatabase.instance.reference();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   @override
   void initState(){  // 初始化時間
@@ -111,6 +115,16 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
       } else {
         await db.insert(schedule);
         print("save successful");
+      }
+
+      print("save firebase");
+      final User? user = _auth.currentUser;
+      if (user != null) {
+        final scheduleRef = _databaseReference.child('schedules').child(user.uid).push();
+        scheduleRef.keepSynced(true); // 確保資料在離線時也會同步
+        print("ready to save firebase");
+        scheduleRef.set(schedule.toMap());
+        print("firebase save successful");
       }
       Navigator.pop(context, true);
     }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:wiseplan/data.dart';
 
 const Map<int, String> weekMap = {1: "一", 2:"二", 3:"三", 4:"四", 5:"五", 6:"六", 7:"日"};  // 星期中文映射
 const MaxYear = 2100;
@@ -166,5 +169,42 @@ String getErrorMessage(String errorCode) {
       return '密碼太弱，請選擇一個更強的密碼';
     default:
       return '未知錯誤，請稍後再試';
+  }
+}
+
+class ScheduleService {
+  final DatabaseReference _databaseReference = FirebaseDatabase.instance.reference();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final ScheduleDatabase _scheduleDatabase = ScheduleDatabase();
+
+  Future<List<Schedule>> loadSchedules() async {
+    List<Schedule> schedules = [];
+
+    // 从本地数据库加载行程
+    // List<Schedule> localSchedules = await _scheduleDatabase.getAllSchedule();
+    // schedules.addAll(localSchedules);
+
+    // 从 Firebase 加载行程并合并到 schedules 列表中
+    final User? user = _auth.currentUser;
+    if (user != null) {
+      DatabaseReference userSchedulesRef = _databaseReference.child('schedules').child(user.uid);
+      userSchedulesRef.keepSynced(true); // 确保数据同步
+
+      try {
+        DatabaseEvent event = await userSchedulesRef.once();
+        DataSnapshot snapshot = event.snapshot;
+        if (snapshot.value != null) {
+          Map<dynamic, dynamic> data = snapshot.value as Map<dynamic, dynamic>;
+          List<Schedule> firebaseSchedules = data.entries.map((entry) {
+            Map<String, dynamic> scheduleMap = Map<String, dynamic>.from(entry.value as Map);
+            return Schedule.fromMap(scheduleMap);
+          }).toList();
+          schedules.addAll(firebaseSchedules); // 合并 Firebase 数据
+        }
+      } catch (error) {
+        print('获取数据时出错: $error');
+      }
+    }
+    return schedules;
   }
 }

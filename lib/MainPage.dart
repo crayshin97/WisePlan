@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:wiseplan/data.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wiseplan/search_page.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 void main(){
   Intl.defaultLocale = 'zh-TW';
@@ -248,6 +249,7 @@ class CalendarPage extends StatefulWidget {
 class _CalendarPageState extends State<CalendarPage> {
   DateTime _selectedDate = DateTime.now();
   List<Schedule> events = [];
+  final ScheduleService _scheduleService = ScheduleService();
 
   @override
   void initState(){
@@ -256,11 +258,12 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Future<void> _loadSchedules() async {   // 載入行程
-    ScheduleDatabase db = ScheduleDatabase();
-    List<Schedule> schedules = await db.getAllSchedule();
-    setState(() {
-      events = schedules;
-    });
+    List<Schedule> schedules = await _scheduleService.loadSchedules();
+    if(mounted){  // 確認state還在Widget上
+      setState(() {
+        events = schedules;
+      });
+    }
   }
 
   void _onHorizontalDrag(DragEndDetails details) {  // 左右滑動，調整月份
@@ -410,7 +413,6 @@ class CalendarGrid extends StatelessWidget {
                         ...dayEvents.take(maxEvents).map((event) {
                           bool isAllDay = event.eventType == EventType.allDay || event.eventType == EventType.multiDayAllDay;
                           Color eventColor = event.eventColor;
-                          print(eventColor);
                           return Container(
                             width: double.infinity,
                             color: isAllDay ? event.eventColor : Colors.transparent,

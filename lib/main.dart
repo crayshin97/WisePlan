@@ -6,10 +6,12 @@ import 'firebase_options.dart';
 import 'package:wiseplan/MainPage.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+FirebaseDatabase.instance.setPersistenceEnabled(true); // 啟用離線支持
   Intl.defaultLocale = 'zh-TW';
   runApp(MyApp());
 }
