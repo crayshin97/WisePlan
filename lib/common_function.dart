@@ -153,3 +153,18 @@ void showErrorDialog(BuildContext context, String message) {
     },
   );
 }
+
+String getErrorMessage(String errorCode) {
+  switch (errorCode) {
+    case 'email-already-in-use':
+      return '此電子郵件地址已被註冊';
+    case 'invalid-email':
+      return '無效的電子郵件地址';
+    case 'operation-not-allowed':
+      return '不允許此操作';
+    case 'weak-password':
+      return '密碼太弱，請選擇一個更強的密碼';
+    default:
+      return '未知錯誤，請稍後再試';
+  }
+}

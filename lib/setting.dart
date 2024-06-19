@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wiseplan/common_function.dart';
+import 'package:wiseplan/StartPage.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SettingPage extends StatefulWidget{
   final Function(bool) saveThemeMode;
@@ -19,6 +21,36 @@ class _SettingPageState extends State<SettingPage>{
   bool showWeather = false;
   bool useNotify = false;
   bool useShock = false;
+
+  void _showLogoutDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('確認'),
+          content: Text('您確定要登出嗎？'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('取消'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop(); // 關閉對話框
+                await FirebaseAuth.instance.signOut(); // 執行登出操作
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (context) => StartPage()), // 跳轉到登入頁面
+                );
+              },
+              child: Text('登出'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context){
@@ -86,6 +118,14 @@ class _SettingPageState extends State<SettingPage>{
               ),
             ]
           ), // 顯示設定
+          ListTile(
+            title: Text(
+              '登出',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            ),
+            trailing: Icon(Icons.exit_to_app, color: Colors.red),
+            onTap: _showLogoutDialog,
+          ),
         ],
       ),
     );

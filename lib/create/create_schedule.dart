@@ -380,10 +380,10 @@ class _CreateSchedulePage extends State<CreateSchedulePage>{
               //   ),
               // ),
 
-              ElevatedButton(
-                onPressed: () => _selectNotificationTime(context),
-                child: Text("通知")
-              ),
+              // ElevatedButton(
+              //   onPressed: () => _selectNotificationTime(context),
+              //   child: Text("通知")
+              // ),
 
               _buildColorPicker(),
             ],
