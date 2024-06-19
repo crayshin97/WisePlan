@@ -90,7 +90,7 @@ class _HomeState extends State<Home>{
       CalendarPage(key: UniqueKey()),
       SearchPage(),
       CreateSchedulePage(),
-      JourneyPage(),
+      BusinessPage(),
       SettingPage(saveThemeMode: widget.saveThemeMode, onThemeModeChanged: widget.onThemeModeChanged),
     ];
     bool showBottomBar = _selectedIndex < 2;  // 顯示頁尾(1,2頁)
@@ -201,29 +201,101 @@ class BusinessPage extends StatefulWidget{
   State<BusinessPage> createState() => _BusinessPageState();
 }
 class _BusinessPageState extends State<BusinessPage>{
-  int times = 0;
+  bool isSwitched = false;
+  final DatabaseReference _databaseReference = FirebaseDatabase.instance.reference();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  Future<void> _loadSchedules() async {
+    final User? user = _auth.currentUser;
+    if (user != null) {
+      DatabaseReference userSchedulesRef = _databaseReference.child('schedules')
+          .child(user.uid);
+      DatabaseEvent event = await userSchedulesRef.once();
+      DataSnapshot snapshot = event.snapshot;
+      Map<dynamic, dynamic>? schedules = snapshot.value as Map<dynamic,
+          dynamic>?;
+      if (schedules != null) {
+        schedules.forEach((key, value) {
+          // 處理每個行程
+          print('Schedule $key: $value');
+        });
+      } else{
+        print("沒有建立形成");
+      }
+    } else {
+      _showDialog('錯誤', '用戶未登入');
+    }
+  }
+
+  void _showDialog(String title, String content) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(title),
+          content: Text(content),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                if (title == '錯誤') {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (context) => MainPage()),
+                  );
+                }
+              },
+              child: Text('確定'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context){
     return Scaffold(
-      appBar: AppBar(
-        title: Text('商業'),
-      ),
+      appBar: AppBar(),
       body: Center(
         child: Column(
           children: [
             ListTile(
-              title: Text(times.toString()),
-              onTap: () async {
-                List<DataConvertible> schedules = await ScheduleDatabase().getAllSchedule();
-                schedules.forEach((schedule) => print(schedule));
-                print("");
-                setState(() {
-                  times += 1;
+              title: Text("firebase data"),
+              onTap: _loadSchedules,
+            ),
+            ListTile(
+              title: Text("離線資料"),
+              onTap: (){
+                final scheduleRef = FirebaseDatabase.instance.ref("schedules");
+                scheduleRef.orderByValue().limitToLast(2).onChildAdded.listen((event){
+                  print(event.snapshot.value);
                 });
               },
             ),
+
             ListTile(
-              title: Text("刪除"),
+              title: Text("連線檢測"),
+              onTap: () {
+                final connectedRef = FirebaseDatabase.instance.ref(".info/connected");
+                connectedRef.onValue.listen((event){
+                  final connected = event.snapshot.value as bool? ?? false;
+                  if(connected)
+                    debugPrint("Connect");
+                  else
+                    debugPrint("Not Connect");
+                });
+              },
+            ),
+
+            ListTile(
+              title: Text("本地端資料"),
+              onTap: () async {
+                List<DataConvertible> schedules = await ScheduleDatabase().getAllSchedule();
+                schedules.forEach((schedule) => print(schedule));
+              },
+            ),
+            ListTile(
+              title: Text("刪除本地端資料"),
               onTap: () async {
                 ScheduleDatabase db = ScheduleDatabase();
                 await db.deleteAllSchedules();
