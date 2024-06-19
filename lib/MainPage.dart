@@ -186,6 +186,7 @@ class _JourenyPageState extends State<JourneyPage>{
   @override
   Widget build(BuildContext context){
     return Scaffold(
+      appBar: AppBar(),
       body: Center(
           child: Text("尚未完成")
       ),
@@ -297,7 +298,7 @@ class _CalendarPageState extends State<CalendarPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(DateFormat.yMMMM().format(_selectedDate)),
+        title: Text(DateFormat('yyyy年M月').format(_selectedDate)),
       ),
       body: GestureDetector(
         onHorizontalDragEnd: _onHorizontalDrag,
@@ -600,10 +601,10 @@ class EventDetailPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                ElevatedButton(
-                  onPressed: () => _copyEvent(context),
-                  child: Text('複製'),
-                ),
+                // ElevatedButton(
+                //   onPressed: () => _copyEvent(context),
+                //   child: Text('複製'),
+                // ),
                 ElevatedButton(
                   onPressed: () => _editEvent(context),
                   child: Text('修改'),
