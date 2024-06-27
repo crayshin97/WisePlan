@@ -156,15 +156,12 @@ class _AccountPageState extends State<AccountPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (_currentUser != null) ...[
-                    Text('使用者UID:', style: TextStyle(fontWeight: FontWeight.bold)),
-                    SizedBox(height: 4.0),
-                    Text(_currentUser!.uid),
                     SizedBox(height: 16.0),
                     Text('電子信箱:', style: TextStyle(fontWeight: FontWeight.bold)),
                     SizedBox(height: 4.0),
                     Text(_currentUser!.email ?? ''),
                     SizedBox(height: 16.0),
-                    Text('建立日期:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text('註冊日期:', style: TextStyle(fontWeight: FontWeight.bold)),
                     SizedBox(height: 4.0),
                     Text(DateFormat('yyyy-MM-dd').format(_currentUser!.metadata.creationTime!)),
                     SizedBox(height: 16.0),
