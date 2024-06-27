@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:wiseplan/data.dart';
+import 'package:wiseplan/MainPage.dart';
 
 const Map<int, String> weekMap = {1: "一", 2:"二", 3:"三", 4:"四", 5:"五", 6:"六", 7:"日"};  // 星期中文映射
 const MaxYear = 2100;
@@ -206,5 +207,22 @@ class ScheduleService {
       }
     }
     return schedules;
+  }
+}
+
+String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime, {bool newLine = false, oneDayWhole = false, bool allDayWhole = false}) {
+  switch (eventType) {
+    case EventType.singleDay: // 一天之內:顯示時間
+      return DateFormat(oneDayWhole ? 'M月d日 HH:mm' : 'HH:mm').format(startTime) +
+          (newLine ? "\n" : ' ~ ') +
+          DateFormat(newLine && oneDayWhole ? 'M月d日 HH:mm' : 'HH:mm').format(endTime);
+    case EventType.allDay: // 整天:顯示整天
+      return allDayWhole ? DateFormat('M月d日').format(startTime) : '整天';
+    case EventType.multiDay: // 多天:顯示範圍日期跟時間
+      return DateFormat('M月d日 HH:mm').format(startTime) +
+          (newLine ? "\n" : ' ~ ') + DateFormat('M月d日 HH:mm').format(endTime);
+    case EventType.multiDayAllDay: // 多天整天:顯示範圍日期
+      return DateFormat('M月d日').format(startTime) + (newLine ? "\n" : ' ~ ') +
+          DateFormat('M月d日').format(endTime);
   }
 }

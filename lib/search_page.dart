@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:wiseplan/create/create_schedule.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:wiseplan/data.dart';
+import 'package:wiseplan/common_function.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({Key? key}) : super(key: key);
@@ -15,6 +16,7 @@ class _SearchPageState extends State<SearchPage> {
   List<Schedule> _searchResults = []; // 儲存搜尋結果的列表
   final TextEditingController _searchController = TextEditingController();// 搜尋框的控制器
   final FocusNode _focusNode = FocusNode(); // 焦點節點，用於控制鍵盤顯示和隱藏
+  final ScheduleService _scheduleService = ScheduleService();
 
   @override
   void initState() {
@@ -22,14 +24,15 @@ class _SearchPageState extends State<SearchPage> {
     _loadSchedules();// 初始化時載入行程
   }
 
-  // 從數據庫載入行程
-  Future<void> _loadSchedules() async {
-    ScheduleDatabase db = ScheduleDatabase();
-    List<Schedule> schedules = await db.getAllSchedule();
-    setState(() {
-      _allEvents = schedules;
-      _searchResults = schedules; // 初始化時將所有行程顯示為搜尋結果
-    });
+  // 從 Firebase 載入行程
+  Future<void> _loadSchedules() async {   // 載入行程
+    List<Schedule> schedules = await _scheduleService.loadSchedules();
+    if(mounted){  // 確認state還在Widget上
+      setState(() {
+        _allEvents = schedules;
+        _searchResults = _allEvents; // 初始化時將所有行程顯示為搜尋結果
+      });
+    }
   }
 
   // 根據關鍵字搜尋行程
@@ -67,26 +70,10 @@ class _SearchPageState extends State<SearchPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('開始時間: ${_formatDateTime(event.startDateTime)}'),
-              Text('結束時間: ${_formatDateTime(event.endDateTime)}'),
+              Text(getEventTypeText(event.eventType, event.startDateTime, event.endDateTime, newLine: true, oneDayWhole: true, allDayWhole: true))
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () async {
-                final result = await Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => CreateSchedulePage(schedule: event)),
-                );
-
-                if (result == true) {
-                  _loadSchedules();// 如果編輯成功，重新載入行程
-                }
-
-                Navigator.of(context).pop();
-              },
-              child: const Text('編輯'),
-            ),
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
@@ -129,7 +116,7 @@ class _SearchPageState extends State<SearchPage> {
                         onPressed: _clearSearch,
                       ),
                     ),
-                    onChanged: _searchEvents,// 當文字改變時觸發搜尋
+                    onChanged: _searchEvents, // 當文字改變時觸發搜尋
                   ),
                 ),
                 IconButton(
@@ -141,15 +128,15 @@ class _SearchPageState extends State<SearchPage> {
           ),
           Expanded(
             child: _searchResults.isEmpty
-                ? const Center(child: Text('沒有搜尋結果。'))// 如果沒有搜尋結果，顯示提示
+                ? const Center(child: Text('沒有搜尋結果。')) // 如果沒有搜尋結果，顯示提示
                 : ListView.builder(
               itemCount: _searchResults.length,
               itemBuilder: (context, index) {
                 final event = _searchResults[index];
                 return ListTile(
                   title: Text(event.name),
-                  subtitle: Text('${_formatDateTime(event.startDateTime)} - ${_formatDateTime(event.endDateTime)}'),
-                  onTap: () => _onEventTap(event),// 點擊行程顯示詳細信息
+                  subtitle: Text(getEventTypeText(event.eventType, event.startDateTime, event.endDateTime, oneDayWhole: true, allDayWhole: true)),
+                  onTap: () => _onEventTap(event), // 點擊行程顯示詳細信息
                 );
               },
             ),
