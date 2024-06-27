@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:wiseplan/common_function.dart';
 import 'package:wiseplan/StartPage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:wiseplan/accountPage.dart'; // 確保您已經導入 account.dart
 
-class SettingPage extends StatefulWidget{
+class SettingPage extends StatefulWidget {
   final Function(bool) saveThemeMode;
   final void Function(bool) onThemeModeChanged;
 
-  const SettingPage({super.key, 
+  const SettingPage({
+    super.key,
     required this.saveThemeMode,
     required this.onThemeModeChanged,
   });
@@ -15,7 +17,8 @@ class SettingPage extends StatefulWidget{
   @override
   State<SettingPage> createState() => _SettingPageState();
 }
-class _SettingPageState extends State<SettingPage>{
+
+class _SettingPageState extends State<SettingPage> {
   bool showLunar = false;
   bool showWeek = false;
   bool showWeather = false;
@@ -53,7 +56,7 @@ class _SettingPageState extends State<SettingPage>{
   }
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -61,7 +64,7 @@ class _SettingPageState extends State<SettingPage>{
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        leading: IconButton(  // 返回上一頁
+        leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
@@ -70,41 +73,24 @@ class _SettingPageState extends State<SettingPage>{
         padding: const EdgeInsets.all(8.0),
         children: <Widget>[
           buildCategory(
-            title: "基本設定",
-            settings: [
-              buildSwitchListTile(
-                title: systemText(text: "農曆"),
-                value: showLunar,
-                onChange: (value){setState(() => showLunar=value);}
-              ),
-              buildSwitchListTile(
-                  title: systemText(text: "週數"),
-                  value: showWeek,
-                  onChange: (value){setState(() => showWeek=value);}
-              ),
-              buildSwitchListTile(
-                  title: systemText(text: "天氣"),
-                  value: showWeather,
-                  onChange: (value){setState(() => showWeather=value);}
-              ),
-
-            ],
-          ), // 基本設定
-          buildCategory(
             title: "通知設定",
             settings: [
               buildSwitchListTile(
                   title: systemText(text: "APP通知"),
                   value: useNotify,
-                  onChange: (value){setState(() => useNotify = value);}
-              ),
+                  onChange: (value) {
+                    setState(() => useNotify = value);
+                  }),
               buildSwitchListTile(
                 title: systemText(text: "震動"),
                 value: useShock,
-                onChange: (value){setState(() => useShock = value);}
+                onChange: (value) {
+                  setState(() => useShock = value);
+                },
               ),
             ],
           ), // 通知設定
+
           buildCategory(
             title: "顯示設定",
             settings: [
@@ -114,18 +100,36 @@ class _SettingPageState extends State<SettingPage>{
                 onChange: (value) async {
                   await widget.saveThemeMode(value);
                   widget.onThemeModeChanged(value);
-                }
+                },
               ),
-            ]
+            ],
           ), // 顯示設定
-          ListTile(
-            title: Text(
-              '登出',
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-            ),
-            trailing: Icon(Icons.exit_to_app, color: Colors.red),
-            onTap: _showLogoutDialog,
-          ),
+
+          buildCategory(
+            title: "帳號設定",
+            settings: [
+              ListTile(
+                title: Text(
+                  '帳號管理',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                trailing: Icon(Icons.account_circle),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => AccountPage()), // 跳轉到帳號管理頁面
+                  );
+                },
+              ),
+              ListTile(
+                title: Text(
+                  '登出',
+                  style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                ),
+                trailing: Icon(Icons.exit_to_app, color: Colors.red),
+                onTap: _showLogoutDialog,
+              ),
+            ],
+          ), // 帳號設定
         ],
       ),
     );
