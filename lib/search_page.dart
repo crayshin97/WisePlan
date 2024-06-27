@@ -16,6 +16,7 @@ class _SearchPageState extends State<SearchPage> {
   List<Schedule> _searchResults = []; // 儲存搜尋結果的列表
   final TextEditingController _searchController = TextEditingController();// 搜尋框的控制器
   final FocusNode _focusNode = FocusNode(); // 焦點節點，用於控制鍵盤顯示和隱藏
+  final ScheduleService _scheduleService = ScheduleService();
 
   @override
   void initState() {
@@ -24,13 +25,11 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   // 從 Firebase 載入行程
-  Future<void> _loadSchedules() async {
-    final scheduleRef = FirebaseDatabase.instance.ref('schedules');
-    final snapshot = await scheduleRef.once();
-    final Map<dynamic, dynamic>? schedules = snapshot.snapshot.value as Map<dynamic, dynamic>?;
-    if (schedules != null) {
+  Future<void> _loadSchedules() async {   // 載入行程
+    List<Schedule> schedules = await _scheduleService.loadSchedules();
+    if(mounted){  // 確認state還在Widget上
       setState(() {
-        _allEvents = schedules.values.map((e) => Schedule.fromMap(e)).toList();
+        _allEvents = schedules;
         _searchResults = _allEvents; // 初始化時將所有行程顯示為搜尋結果
       });
     }
@@ -71,8 +70,7 @@ class _SearchPageState extends State<SearchPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('開始時間: ${_formatDateTime(event.startDateTime)}'),
-              Text('結束時間: ${_formatDateTime(event.endDateTime)}'),
+              Text(getEventTypeText(event.eventType, event.startDateTime, event.endDateTime, newLine: true, oneDayWhole: true, allDayWhole: true))
             ],
           ),
           actions: [
@@ -137,7 +135,7 @@ class _SearchPageState extends State<SearchPage> {
                 final event = _searchResults[index];
                 return ListTile(
                   title: Text(event.name),
-                  subtitle: Text('${_formatDateTime(event.startDateTime)} - ${_formatDateTime(event.endDateTime)}'),
+                  subtitle: Text(getEventTypeText(event.eventType, event.startDateTime, event.endDateTime, oneDayWhole: true, allDayWhole: true)),
                   onTap: () => _onEventTap(event), // 點擊行程顯示詳細信息
                 );
               },

@@ -210,25 +210,19 @@ class ScheduleService {
   }
 }
 
-class EventService {
-  String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime) {
-    String formattedTime;
-    switch (eventType) {
-      case EventType.singleDay:
-        formattedTime = '${DateFormat('HH:mm').format(startTime)} ~ ${DateFormat('HH:mm').format(endTime)}';
-        break;
-      case EventType.allDay:
-        formattedTime = '整天';
-        break;
-      case EventType.multiDay:
-        formattedTime = '${DateFormat('M月d日 HH:mm').format(startTime)} ~ ${DateFormat('M月d日 HH:mm').format(endTime)}';
-        break;
-      case EventType.multiDayAllDay:
-        formattedTime = '${DateFormat('M月d日').format(startTime)} ~ ${DateFormat('M月d日').format(endTime)}';
-        break;
-      default:
-        formattedTime = '';
-    }
-    return formattedTime;
+String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime, {bool newLine = false, oneDayWhole = false, bool allDayWhole = false}) {
+  switch (eventType) {
+    case EventType.singleDay: // 一天之內:顯示時間
+      return DateFormat(oneDayWhole ? 'M月d日 HH:mm' : 'HH:mm').format(startTime) +
+          (newLine ? "\n" : ' ~ ') +
+          DateFormat(newLine && oneDayWhole ? 'M月d日 HH:mm' : 'HH:mm').format(endTime);
+    case EventType.allDay: // 整天:顯示整天
+      return allDayWhole ? DateFormat('M月d日').format(startTime) : '整天';
+    case EventType.multiDay: // 多天:顯示範圍日期跟時間
+      return DateFormat('M月d日 HH:mm').format(startTime) +
+          (newLine ? "\n" : ' ~ ') + DateFormat('M月d日 HH:mm').format(endTime);
+    case EventType.multiDayAllDay: // 多天整天:顯示範圍日期
+      return DateFormat('M月d日').format(startTime) + (newLine ? "\n" : ' ~ ') +
+          DateFormat('M月d日').format(endTime);
   }
 }
