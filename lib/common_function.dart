@@ -210,23 +210,25 @@ class ScheduleService {
   }
 }
 
-String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime) {
-  String formattedTime;
-  switch (eventType) {
-    case EventType.singleDay:
-      formattedTime = '${DateFormat('HH:mm').format(startTime)} ~ ${DateFormat('HH:mm').format(endTime)}';
-      break;
-    case EventType.allDay:
-      formattedTime = '整天';
-      break;
-    case EventType.multiDay:
-      formattedTime = '${DateFormat('M月d日 HH:mm').format(startTime)} ~ ${DateFormat('M月d日 HH:mm').format(endTime)}';
-      break;
-    case EventType.multiDayAllDay:
-      formattedTime = '${DateFormat('M月d日').format(startTime)} ~ ${DateFormat('M月d日').format(endTime)}';
-      break;
-    default:
-      formattedTime = '';
+class EventService {
+  String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime) {
+    String formattedTime;
+    switch (eventType) {
+      case EventType.singleDay:
+        formattedTime = '${DateFormat('HH:mm').format(startTime)} ~ ${DateFormat('HH:mm').format(endTime)}';
+        break;
+      case EventType.allDay:
+        formattedTime = '整天';
+        break;
+      case EventType.multiDay:
+        formattedTime = '${DateFormat('M月d日 HH:mm').format(startTime)} ~ ${DateFormat('M月d日 HH:mm').format(endTime)}';
+        break;
+      case EventType.multiDayAllDay:
+        formattedTime = '${DateFormat('M月d日').format(startTime)} ~ ${DateFormat('M月d日').format(endTime)}';
+        break;
+      default:
+        formattedTime = '';
+    }
+    return formattedTime;
   }
-  return formattedTime;
 }
