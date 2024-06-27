@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:wiseplan/data.dart';
+import 'package:wiseplan/common_function.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({Key? key}) : super(key: key);
@@ -19,13 +20,7 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void initState() {
     super.initState();
-    _initializeFirebase();
     _loadSchedules();// 初始化時載入行程
-  }
-
-  // 初始化 Firebase
-  Future<void> _initializeFirebase() async {
-    await Firebase.initializeApp();
   }
 
   // 從 Firebase 載入行程
@@ -153,20 +148,3 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 }
-
-class Schedule {
-  final String name;
-  final DateTime startDateTime;
-  final DateTime endDateTime;
-
-  Schedule({required this.name, required this.startDateTime, required this.endDateTime});
-
-  factory Schedule.fromMap(Map<dynamic, dynamic> map) {
-    return Schedule(
-      name: map['name'] as String,
-      startDateTime: DateTime.parse(map['startDateTime'] as String),
-      endDateTime: DateTime.parse(map['endDateTime'] as String),
-    );
-  }
-}
-

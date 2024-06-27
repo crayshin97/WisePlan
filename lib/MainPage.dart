@@ -521,19 +521,6 @@ class EventPage extends StatelessWidget {
 
   EventPage({required this.date, required this.events});
 
-  String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime){
-    switch(eventType){
-      case EventType.singleDay:  // 一天之內:顯示時間
-        return DateFormat('HH:mm').format(startTime) + ' ~ ' + DateFormat('HH:mm').format(endTime);
-      case EventType.allDay:  // 整天:顯示整天
-        return "整天";
-      case EventType.multiDay:  // 多天:顯示範圍日期跟時間
-        return DateFormat('M月d日 HH:mm').format(startTime) + ' ~ ' + DateFormat('M月d日 HH:mm').format(endTime);
-      case EventType.multiDayAllDay:  // 多天整天:顯示範圍日期
-        return DateFormat('M月d日').format(startTime) + ' ~ ' + DateFormat('M月d日').format(endTime);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
