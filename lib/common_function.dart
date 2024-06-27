@@ -211,14 +211,22 @@ class ScheduleService {
 }
 
 String getEventTypeText(EventType eventType, DateTime startTime, DateTime endTime) {
+  String formattedTime;
   switch (eventType) {
-    case EventType.singleDay:  // 一天之內:顯示時間
-      return DateFormat('HH:mm').format(startTime) + ' ~ ' + DateFormat('HH:mm').format(endTime);
-    case EventType.allDay:  // 整天:顯示整天
-      return "整天";
-    case EventType.multiDay:  // 多天:顯示範圍日期跟時間
-      return DateFormat('M月d日 HH:mm').format(startTime) + ' ~ ' + DateFormat('M月d日 HH:mm').format(endTime);
-    case EventType.multiDayAllDay:  // 多天整天:顯示範圍日期
-      return DateFormat('M月d日').format(startTime) + ' ~ ' + DateFormat('M月d日').format(endTime);
+    case EventType.singleDay:
+      formattedTime = '${DateFormat('HH:mm').format(startTime)} ~ ${DateFormat('HH:mm').format(endTime)}';
+      break;
+    case EventType.allDay:
+      formattedTime = '整天';
+      break;
+    case EventType.multiDay:
+      formattedTime = '${DateFormat('M月d日 HH:mm').format(startTime)} ~ ${DateFormat('M月d日 HH:mm').format(endTime)}';
+      break;
+    case EventType.multiDayAllDay:
+      formattedTime = '${DateFormat('M月d日').format(startTime)} ~ ${DateFormat('M月d日').format(endTime)}';
+      break;
+    default:
+      formattedTime = '';
   }
+  return formattedTime;
 }
