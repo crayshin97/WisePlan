@@ -1,6 +1,6 @@
 # wiseplan
 
-A new Flutter project.
+這是一個簡易的行事曆APP
 
 ## Getting Started
 
